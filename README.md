@@ -74,7 +74,7 @@ Tips:
 | Reading bricks from a photo | Works on the sample photo; calibrated on that single photo, not validated on others |
 | "Take photo" button (webcam) | Not tested with a real camera |
 | Generating a new design | Experimental: slow, and does not always finish |
-| "Surprise me" (ideas) | Experimental: needs Claude Code |
+| "Surprise me" (ideas) | Experimental |
 
 ## Study results and limitations
 
