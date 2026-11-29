@@ -1,80 +1,121 @@
 # Build What You Have
 
-**ES:** pide un objeto y un agente de IA lo diseña con LEGO usando **solo las piezas que tienes**.
-**EN:** ask for an object and an LLM agent designs it with LEGO using **only the bricks you own**.
+**Discover what you can build with the bricks you own.**
 
-Demo del póster GEN-02 de WAIMLAp 2026, *Build What You Have: Applying an LLM Agent to Design with the Bricks You Own*.
-Usa [BrickWright](https://github.com/AvaLovelace1/brickwright) sin modificarlo. Corre en tu computadora; nada se envía a un servidor propio.
+Demo for poster GEN-02 at WAIMLAp 2026: *Build What You Have: Applying an LLM Agent to Design with the Bricks You Own*.
+It uses [BrickWright](https://github.com/AvaLovelace1/brickwright), unmodified, plus an inventory check and a local web interface.
 
-> **Video de la demo:** _(se agrega aquí)_
+[![The demo: a 36-brick inventory and a gallery of designs that fit it](docs/app.png)](docs/demo.mp4)
 
-## Pruébalo en 3 minutos (sin cuenta ni claves)
+▶️ **[Watch the demo video](docs/demo.mp4)** (about 1 minute, no audio). It uses the sample photo. The dog shown at the end was generated earlier with Claude Sonnet (about 8 minutes); it is not part of the gallery or of the study results.
 
-Necesitas [Python 3.12](https://www.python.org/downloads/) y [uv](https://docs.astral.sh/uv/getting-started/installation/).
+> **En español:** explora qué puedes armar con tus piezas de ladrillos. La galería, las instrucciones y la lectura por foto no necesitan cuenta ni claves. Generar diseños nuevos es **experimental**.
+
+## Explore it (no account or API key needed)
+
+You need [Git](https://git-scm.com/), [Python 3.12](https://www.python.org/downloads/) and [uv](https://docs.astral.sh/uv/getting-started/installation/).
 
 ```bash
 git clone https://github.com/Gandy-Zinanyuca/build-what-you-have---Waimlap.git
 cd build-what-you-have---Waimlap
 uv venv .venv --python 3.12
-uv pip install --python .venv/Scripts/python.exe -r requirements.txt   # Windows
-uv pip install --python .venv/bin/python -r requirements.txt           # macOS / Linux
-python demo/server.py        # o: .venv/Scripts/python.exe demo/server.py
 ```
 
-Abre <http://127.0.0.1:8765> y prueba:
+Windows:
 
-1. **Foto → lista de piezas.** En "Leer desde una foto" sube `samples/fotos_piezas.jpg` (o tu propia foto de piezas separadas, vistas desde arriba, sobre un fondo liso). Marca las piezas que detecta; en la foto de muestra encuentra las 36 y 1 falso positivo (un pliegue de la tela), que corriges con − .
-2. **Lista editable.** Cambia las cantidades con + y −. La galería se actualiza sola.
-3. **Galería de 41 diseños** (los 40 del piloto y un robot armado a mano), filtrada por los que puedes armar con tus piezas. Ábrelos para ver el conteo y las **instrucciones capa por capa**.
+```powershell
+uv pip install --python .venv/Scripts/python.exe -r requirements.txt
+.venv/Scripts/python.exe demo/server.py
+```
 
-## Generar diseños nuevos (opcional)
-
-Necesita [Claude Code](https://claude.com/claude-code) con tu sesión iniciada (usa tu plan; no pide clave de API) y la biblioteca de piezas:
+macOS / Linux (not tested yet):
 
 ```bash
-python tools/get_ldraw.py          # descarga ~147 MB en ./ldraw
-cp .env.example .env               # ya apunta a ./ldraw
+uv pip install --python .venv/bin/python -r requirements.txt
+.venv/bin/python demo/server.py
 ```
 
-Reinicia el servidor, escribe un pedido ("un perro") o pulsa **Sorpréndeme** para recibir 3 ideas.
+Then open <http://127.0.0.1:8765>:
 
-Antes de probarlo, ten esto en cuenta:
+1. **Gallery ("Designs").** 41 designs: 40 from the pilot and one early prototype ("Hand-built robot"). "I can build" shows the ones that fit your bricks. Open one to see the brick count and **layer-by-layer instructions**.
 
-- **Tarda de 4 a 10 minutos** por diseño, y **a veces falla**: en nuestras pruebas en vivo un diseño se pasó de las piezas y otro no terminó. Cuando se pasa, el conteo independiente lo rechaza.
-- Gasta parte de tu cuota de Claude.
-- Solo se ejecutan dos pedidos a la vez.
+   **Which model made what:** the 40 pilot designs were generated with Claude Haiku 5.5. Claude Sonnet was the blind judge for recognition in the study, and it also generated the dog shown at the end of the video. The early prototype is not part of the pilot; it was designed in a Claude Opus 5.5 session.
+2. **Your bricks ("My bricks").** Change quantities with + and −; the gallery filter updates. "Restore the 36 sample bricks" restores the sample collection and discards your current list.
+3. **Read from a photo.** Upload `samples/fotos_piezas.jpg`, then click "Use this list". It detects 37 bricks: the 36 real ones plus one false positive (a fold in the cloth) that you remove with −. For your own photo, separate the bricks and shoot from above on a plain background.
 
-## Estado
+## Generate new designs (experimental)
 
-| Función | Estado |
+**Expect it to fail sometimes.** An LLM agent writes the position of every brick as code, then validates and repairs it. Attempts can take several minutes, and a run is stopped after 10 minutes.
+
+You need [Claude Code](https://claude.com/claude-code) signed in (it uses your own plan and quota; no API key) and the LDraw parts library:
+
+```bash
+.venv/Scripts/python.exe tools/get_ldraw.py   # downloads ~147 MB into ./ldraw (macOS/Linux: .venv/bin/python)
+cp .env.example .env                          # already points to ./ldraw
+```
+
+Restart the server, type a request ("a dog") and click "Design", or click "Surprise me" for three ideas.
+
+Tips:
+
+- Start with the 36-brick sample collection.
+- Leave **"Use most of my bricks"** unchecked. It requires using at least 80% of your bricks. In our saved attempts with 132 and 262 bricks and this box checked, none finished.
+- A larger inventory did not mean a bigger or better design.
+- A design marked as valid passed structural and inventory checks. It may still not look like what you asked for, and physical stability is not checked.
+- The default model is `haiku`. You can choose another with the `DEMO_MODEL` environment variable (for example `sonnet`). We have not evaluated this systematically, and it may use more of your quota.
+- At most two requests run at the same time.
+
+## Status
+
+| Feature | Status |
 |---|---|
-| Lista editable y conteo independiente (usadas ≤ disponibles) | Funciona |
-| Galería e instrucciones por capas | Funciona, sin internet |
-| Leer piezas desde una foto | Funciona con foto controlada; calibrado con una sola foto, sin validar con otras |
-| Botón "Tomar foto" con la cámara de la laptop | Sin probar con una cámara real |
-| Generar un diseño nuevo | Funciona a veces; lento y no siempre termina |
-| Sorpréndeme | Funciona |
+| Editable brick list and independent recount (used ≤ owned) | Works |
+| Gallery and layer-by-layer instructions | Works; runs offline once installed |
+| Reading bricks from a photo | Works on the sample photo; calibrated on that single photo, not validated on others |
+| "Take photo" button (webcam) | Not tested with a real camera |
+| Generating a new design | Experimental: slow, and does not always finish |
+| "Surprise me" (ideas) | Experimental: needs Claude Code |
 
-## Qué hay en el repositorio
+## Study results and limitations
 
-| Ruta | Contenido |
+Pilot with one real collection of 36 bricks, Claude Haiku 5.5 and 10 requests per condition:
+
+- Without the brick list, 0 of 10 designs fit the inventory. With the list, 40 of 40 did.
+- Asking the agent to use more bricks raised usage but did not improve recognition (a model judge recognised 7 of 10 with the list only, and 6 of 10 in the conditions asking for more bricks).
+
+Limitations: one collection, one model, 10 requests in English per condition; recognition was judged by a model, not by people; physical stability was not measured; the photo reader was calibrated on a single image. The live demo is not the same setup as the pilot, so these numbers do not describe how often it succeeds.
+
+## Open questions
+
+- Do **people** recognise the objects?
+- Do the designs **hold together** when built?
+- Do the results hold for other collections, requests and models?
+- How do time, cost and quality change as the inventory grows?
+- What works better: an agent repairing code, a fine-tuned brick model, or separating shape design from brick placement?
+- Does photo reading work with other backgrounds and lighting?
+- How can part of the build be left for children to finish?
+
+Ideas and contributions are welcome: open an issue.
+
+## Repository layout
+
+| Path | Contents |
 |---|---|
-| `demo/server.py` | Servidor local, solo accesible desde tu computadora |
-| `demo/vision.py` | Lectura de piezas desde una foto (OpenCV, sin entrenamiento) |
-| `demo/bricks.py` | Conteo e instrucciones por capas a partir de archivos LDraw |
-| `demo/index.html` | Interfaz |
-| `designs/` | Los 40 diseños del piloto y el robot armado a mano |
-| `samples/` | Foto de ejemplo con 36 piezas |
-| `tools/` | Descarga de LDraw y grabación de la demo |
+| `demo/server.py` | Local server |
+| `demo/vision.py` | Reads bricks from a photo (OpenCV, no training) |
+| `demo/bricks.py` | Brick count and layer instructions from LDraw files |
+| `demo/index.html` | Interface |
+| `designs/` | The 40 pilot designs and the early prototype |
+| `samples/` | Sample photo with 36 bricks |
+| `tools/` | LDraw download and demo recording (the recorder is Windows-only, needs Node.js 22+, Edge and ffmpeg, and **resets your brick list**) |
+| `docs/` | Screenshot and demo video |
 
-## Seguridad
+## Security
 
-El agente escribe y ejecuta código en tu computadora. El servidor escucha solo en `127.0.0.1`: no lo expongas a una red sin aislar cada ejecución en un contenedor.
+When you generate a design, an AI agent edits files and runs code **on your computer, without a sandbox**. Your request and brick list are sent to Anthropic through Claude Code. The server listens only on `127.0.0.1` and rejects requests coming from other websites. Do not expose it to a network; that would need, at least, authentication and an isolated container for each run.
 
-## Limitaciones del estudio
+## License and credits
 
-Una colección de 36 piezas, un modelo (Claude Haiku 5.5), 10 pedidos en inglés por condición; el reconocimiento lo juzgó un modelo, no personas, y la estabilidad física no se midió.
+The code in this repository is released under the [MIT License](LICENSE). Third-party components keep their own licenses: [BrickWright](https://github.com/AvaLovelace1/brickwright) and the [LDraw parts library](https://www.ldraw.org/) (used to render the design images; see its license terms).
 
-## Licencias
-
-El código de este repositorio no incluye todavía una licencia; BrickWright es MIT y la biblioteca LDraw tiene su propia licencia.
+LEGO® is a trademark of the LEGO Group, which does not sponsor or endorse this project.

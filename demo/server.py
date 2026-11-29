@@ -24,10 +24,10 @@ TIMEOUT = 600
 GRACE = 20  # segundos que se espera al agente despues de finalizar el diseño
 ID_RE = re.compile(r"^[\w-]{5,120}$")
 
-SETS = [("pedidos.tsv", "Solo la lista"), ("pedidos_b.tsv", "Usa muchas"),
-        ("pedidos_c.tsv", "Al menos 30"), ("pedidos_d.tsv", "Al menos 30 + aviso")]
-NAMES = {"a small robot": "Robot", "a bench": "Banco", "a dog": "Perro", "a house": "Casa", "a tree": "Árbol",
-         "a bridge": "Puente", "a boat": "Barco", "a flower": "Flor", "a tower": "Torre", "a table": "Mesa"}
+SETS = [("pedidos.tsv", "List only"), ("pedidos_b.tsv", "Use many"),
+        ("pedidos_c.tsv", "At least 30"), ("pedidos_d.tsv", "At least 30 + feedback")]
+NAMES = {"a small robot": "Robot", "a bench": "Bench", "a dog": "Dog", "a house": "House", "a tree": "Tree",
+         "a bridge": "Bridge", "a boat": "Boat", "a flower": "Flower", "a tower": "Tower", "a table": "Table"}
 
 designs, records, jobs = {}, {}, {}
 lock = threading.Lock()
@@ -50,12 +50,12 @@ def load_designs():
             prompt, rid = line.split("\t")[:2]
             add_design(rid, DESIGNS / "records" / rid, NAMES.get(prompt, prompt), group)
     add_design("20261108-175051-a-small-robot-with-51e27d2c", DESIGNS / "records" / "20261108-175051-a-small-robot-with-51e27d2c",
-               "Robot armado a mano", "Prueba inicial")
+               "Hand-built robot", "Early prototype")
     for job in sorted(LIVE.glob("*")) if LIVE.exists() else []:
         for meta in job.glob("*/meta.json"):
             data = json.loads(meta.read_text(encoding="utf8"))
-            title = data.get("demo_title") or data.get("prompt", "Pedido").split(". You may")[0]
-            add_design(meta.parent.name, meta.parent, title[:40], "En vivo")
+            title = data.get("demo_title") or data.get("prompt", "Request").split(". You may")[0]
+            add_design(meta.parent.name, meta.parent, title[:40], "Live")
 
 
 def load_inventory():
@@ -77,7 +77,7 @@ def validate_rows(rows):
     for r in rows:
         part, color, qty = str(r["part"]), int(r["color"]), int(r["qty"])
         if part not in B.PARTS or color not in B.COLORS or not 0 <= qty <= 500:
-            raise ValueError("fila inválida")
+            raise ValueError("invalid row")
         clean.append({"part": part, "color": color, "qty": qty})
     return clean
 
@@ -109,11 +109,11 @@ def friendly(text):
     """Convierte un error tecnico en un mensaje entendible."""
     low = " ".join(text.lower().split())
     if "hit your" in low or "usage limit" in low or "limit reached" in low:
-        return "Se alcanzó el límite de uso de tu plan de Claude. Intenta cuando se renueve."
+        return "You reached your Claude plan usage limit. Try again after it resets."
     if "not logged in" in low or "/login" in low or "authentication" in low:
-        return "Claude Code no tiene la sesión iniciada en esta laptop."
+        return "Claude Code is not signed in on this computer."
     if "rate limit" in low or "overloaded" in low:
-        return "El servicio está saturado. Intenta de nuevo en un momento."
+        return "The service is busy. Try again in a moment."
     return None
 
 
@@ -190,19 +190,19 @@ def run_job(jid, request, rows, min_bricks):
             proc = run_agent(cmd, record, folder, env)
             if not (record / "out" / "build.ldr").exists() or not (record / "out" / "build.png").exists():
                 text = (folder / "run.log").read_text(encoding="utf8", errors="replace")
-                job.update(status="failed", error=friendly(text) or f"No se generó el diseño (código {proc.returncode}). Detalle en demo/records_live/{jid}/run.log")
+                job.update(status="failed", error=friendly(text) or f"No design was generated (code {proc.returncode}). See demo/records_live/{jid}/run.log")
                 return
             data = json.loads((record / "meta.json").read_text(encoding="utf8"))
             data["demo_title"] = request
             (record / "meta.json").write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf8")
             with lock:
-                d = add_design(rid, record, request[:40], "En vivo")
+                d = add_design(rid, record, request[:40], "Live")
             result = B.check(d["count"], inv_map(rows))
             job.update(status="done" if result["ok"] else "rejected", design=rid, check=result, valid=data.get("status") == "valid")
         except subprocess.TimeoutExpired:
-            job.update(status="failed", error="Se agotó el tiempo de espera.")
+            job.update(status="failed", error="The run timed out.")
         except Exception as exc:
-            job.update(status="failed", error=f"Error inesperado: {type(exc).__name__}")
+            job.update(status="failed", error=f"Unexpected error: {type(exc).__name__}")
         finally:
             job["ended"] = time.time()
 
@@ -269,7 +269,16 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def is_local_request(self):
+        """Rechaza peticiones que otra pagina web intente hacer a este servidor."""
+        port = self.server.server_port
+        hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
+        origin = self.headers.get("Origin")
+        return self.headers.get("Host") in hosts and (origin is None or origin in {f"http://{h}" for h in hosts})
+
     def do_GET(self):
+        if not self.is_local_request():
+            return self.send({"error": "origin not allowed"}, code=403)
         path = self.path.split("?")[0]
         if path == "/":
             return self.send((DEMO / "index.html").read_bytes(), "text/html; charset=utf-8")
@@ -290,17 +299,19 @@ class Handler(BaseHTTPRequestHandler):
         m = re.match(r"^/img/([\w-]+)\.png$", path)
         if m and m[1] in records and ID_RE.match(m[1]):
             return self.send(thumb(m[1]), "image/png")
-        self.send({"error": "no encontrado"}, code=404)
+        self.send({"error": "not found"}, code=404)
 
     def do_POST(self):
+        if not self.is_local_request():
+            return self.send({"error": "origin not allowed"}, code=403)
         if self.path == "/api/photo":
             length = int(self.headers.get("Content-Length", 0))
             if not 0 < length <= 15_000_000:
-                return self.send({"error": "La foto debe pesar menos de 15 MB."}, code=400)
+                return self.send({"error": "The photo must be smaller than 15 MB."}, code=400)
             try:
                 return self.send(read_photo(self.rfile.read(length)))
             except Exception:
-                return self.send({"error": "No se pudo leer esa imagen."}, code=400)
+                return self.send({"error": "That image could not be read."}, code=400)
         size = min(int(self.headers.get("Content-Length", 0)), 100_000)
         try:
             data = json.loads(self.rfile.read(size) or b"{}")
@@ -317,11 +328,11 @@ class Handler(BaseHTTPRequestHandler):
                 try:
                     return self.send({"ideas": suggest_ideas(load_inventory())})
                 except Exception as exc:
-                    return self.send({"error": friendly(str(exc)) or "No se pudieron obtener ideas."}, code=502)
+                    return self.send({"error": friendly(str(exc)) or "Could not get ideas."}, code=502)
             if self.path == "/api/generate":
                 request = " ".join(str(data.get("request", "")).split())[:80]
                 if not request:
-                    return self.send({"error": "Escribe qué quieres construir."}, code=400)
+                    return self.send({"error": "Type what you want to build."}, code=400)
                 if not CLAUDE:
                     return self.send({"error": "No encontré Claude Code en esta laptop."}, code=400)
                 rows = load_inventory()
@@ -332,12 +343,12 @@ class Handler(BaseHTTPRequestHandler):
                 threading.Thread(target=run_job, args=(jid, request, rows, min_bricks), daemon=True).start()
                 return self.send(jobs[jid])
         except (ValueError, KeyError, TypeError) as exc:
-            return self.send({"error": f"Datos inválidos: {exc}"}, code=400)
-        self.send({"error": "no encontrado"}, code=404)
+            return self.send({"error": f"Invalid data: {exc}"}, code=400)
+        self.send({"error": "not found"}, code=404)
 
 
 if __name__ == "__main__":
     load_designs()
     port = int(os.environ.get("DEMO_PORT", "8765"))
-    print(f"{len(designs)} diseños cargados. Abre http://127.0.0.1:{port}", flush=True)
+    print(f"{len(designs)} designs loaded. Open http://127.0.0.1:{port}", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

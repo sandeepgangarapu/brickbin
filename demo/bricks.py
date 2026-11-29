@@ -7,14 +7,14 @@ PART_NAMES = {p: f"{w}×{l}" for p, (w, l) in PARTS.items()}
 
 # codigo LDraw -> (nombre, color en pantalla, nombre en BrickLayer)
 COLORS = {
-    0: ("Negro", "#1B2A34", "BLACK"),
-    15: ("Blanco", "#F2F2F2", "WHITE"),
-    25: ("Naranja", "#FE8A18", "ORANGE"),
-    10: ("Verde claro", "#4B9F4A", "BRIGHT_GREEN"),
-    71: ("Gris", "#A0A5A9", "LIGHT_BLUISH_GRAY"),
-    272: ("Azul oscuro", "#0A3463", "DARK_BLUE"),
-    288: ("Verde oscuro", "#184632", "DARK_GREEN"),
-    322: ("Celeste", "#36AEBF", "MEDIUM_AZURE"),
+    0: ("Black", "#1B2A34", "BLACK"),
+    15: ("White", "#F2F2F2", "WHITE"),
+    25: ("Orange", "#FE8A18", "ORANGE"),
+    10: ("Bright green", "#4B9F4A", "BRIGHT_GREEN"),
+    71: ("Gray", "#A0A5A9", "LIGHT_BLUISH_GRAY"),
+    272: ("Dark blue", "#0A3463", "DARK_BLUE"),
+    288: ("Dark green", "#184632", "DARK_GREEN"),
+    322: ("Azure", "#36AEBF", "MEDIUM_AZURE"),
 }
 
 # Tus 36 piezas, contadas a mano desde la foto
