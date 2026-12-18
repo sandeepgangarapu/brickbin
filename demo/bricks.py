@@ -26,8 +26,75 @@ DEFAULT_INVENTORY = [
 ]
 
 
+def _add_bricklayer_colors():
+    """Agrega los colores de BrickLayer (todos los colores recientes) sin cambiar los 8 originales."""
+    try:
+        import bricklayer as bl
+    except ImportError:
+        return
+    for c in bl.Color:
+        COLORS.setdefault(c.ldraw_id, (c.display_name, "#" + c.rgb, c.name))
+
+
+_add_bricklayer_colors()
+
+
+def part_name(part):
+    """Nombre corto de una pieza: el formato original para las 5 piezas del estudio, el del catalogo para las demas."""
+    if part in PART_NAMES:
+        return PART_NAMES[part]
+    import bricklayer as bl
+    return " ".join(bl.Element(part, bl.Color.WHITE).spec.name.split())
+
+
+def color_code(name):
+    """LDraw colour code for a colour name such as "Bright Light Orange" or "BRIGHT_LIGHT_ORANGE"; None if unknown."""
+    key = " ".join(str(name).replace("_", " ").replace("-", " ").lower().split())
+    for code, (display, _, enum) in COLORS.items():
+        if key in (display.lower(), enum.replace("_", " ").lower()):
+            return code
+    return None
+
+
+def known_part(part):
+    if part in PARTS:
+        return True
+    import bricklayer as bl
+    return bl.part_exists(part)
+
+
 def parse_ldr(text):
-    """Devuelve las piezas del archivo sin ejecutar ningun codigo."""
+    """Devuelve las piezas del archivo sin ejecutar ningun codigo.
+
+    Las 5 piezas del estudio se leen con el lector simple de siempre (niveles en ladrillos).
+    Si el archivo usa otras piezas (placas, pendientes, SNOT...), se lee con BrickLayer y los
+    niveles se cuentan en placas, para que cada placa sea un paso de las instrucciones.
+    """
+    parts = {t[14].lower().removesuffix(".dat") for t in (l.split() for l in text.splitlines())
+             if len(t) >= 15 and t[0] == "1"}
+    if parts <= PARTS.keys():
+        return _parse_ldr_simple(text)
+    return _parse_ldr_bricklayer(text)
+
+
+def _parse_ldr_bricklayer(text):
+    import bricklayer as bl
+    bricks = []
+    for p in bl.from_ldraw(text).flattened_placements:
+        lo, hi = p.alignment_box
+        bricks.append({
+            "part": p.content.ldraw_id.lower(),
+            "color": p.content.color.ldraw_id,
+            "level": round(lo.z * 3),
+            "x": round(lo.x),
+            "z": round(lo.y),
+            "sx": max(1, round(hi.x - lo.x)),
+            "sz": max(1, round(hi.y - lo.y)),
+        })
+    return bricks
+
+
+def _parse_ldr_simple(text):
     bricks = []
     for line in text.splitlines():
         t = line.split()
@@ -72,15 +139,16 @@ def check(used, inventory):
 
 def inventory_prompt(rows, min_bricks=None):
     """Mismo formato de lista que se uso en las pruebas."""
-    total = sum(r["qty"] for r in rows if r["qty"] > 0)
+    total = sum(r["qty"] for r in rows if r["qty"] > 0 and r.get("part"))
     lines = [
-        f"You may use ONLY these {total} LEGO bricks. Each line is the maximum quantity "
+        f"You may use ONLY these {total} bricks. Each line is the maximum quantity "
         "of that exact part and color; you do not have to use them all."
     ]
     for r in rows:
-        if r["qty"] > 0:
+        if r["qty"] > 0 and r.get("part"):
             part = r["part"]
-            lines.append(f"{r['qty']} x brick {PART_NAMES[part]} (part {part}), Color.{COLORS[r['color']][2]}".replace("×", "x"))
+            kind = "brick " if part in PART_NAMES else ""
+            lines.append(f"{r['qty']} x {kind}{part_name(part)} (part {part}), Color.{COLORS[r['color']][2]}".replace("×", "x"))
     if min_bricks:
         lines.append(f"You must use at least {min_bricks} of these {total} bricks, while keeping the object recognizable.")
     return "\n".join(lines)
@@ -92,7 +160,7 @@ def add_inventory_test(source, rows, min_bricks=None):
     if source.count(marker) != 1 or "def create_build" not in source:
         return source
     entries = ", ".join(
-        f'bl.Element("{r["part"]}", bl.Color.{COLORS[r["color"]][2]}): {r["qty"]}' for r in rows if r["qty"] > 0
+        f'bl.Element("{r["part"]}", bl.Color.{COLORS[r["color"]][2]}): {r["qty"]}' for r in rows if r["qty"] > 0 and r.get("part")
     )
     header = f"""from collections import Counter
 

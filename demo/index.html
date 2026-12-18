@@ -3,43 +3,56 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Build What You Have</title>
+<title>Brick Bin</title>
 <style>
-:root{--pur:#4b2e83;--lil:#eee9f7;--mid:#d8cfec;--ink:#28282d;--mut:#64646e;--ok:#1f7a4d;--bad:#b3261e;--line:#e0dae9;--card:#fff;--bg:#f8f6fb}
+:root{--pur:#4b2e83;--lil:#eee9f7;--mid:#d8cfec;--ink:#28282d;--mut:#64646e;--ok:#1f7a4d;--bad:#b3261e;--line:#e0dae9;--card:#fff;--bg:#f8f6fb;--chk:#fff3c4}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,"Segoe UI",Arial,sans-serif}
-header{background:var(--pur);color:#fff;padding:18px 28px}
-header h1{margin:0;font-size:26px}
-header p{margin:2px 0 0;opacity:.88}
-main{display:grid;grid-template-columns:330px 1fr;gap:20px;padding:20px 28px;max-width:1500px;margin:auto}
-@media(max-width:900px){main{grid-template-columns:1fr;padding:16px}}
-section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:20px}
+header{background:var(--pur);color:#fff;padding:14px 24px 0}
+header h1{margin:0;font-size:24px}
+header p{margin:2px 0 10px;opacity:.88}
+nav{display:flex;gap:4px}
+nav button{border:0;border-radius:10px 10px 0 0;background:#ffffff22;color:#fff;padding:9px 18px;font-weight:600}
+nav button[aria-selected=true]{background:var(--bg);color:var(--pur)}
+main{padding:20px 24px;max-width:1200px;margin:auto}
+@media(max-width:700px){main{padding:12px}header{padding:12px 12px 0}nav button{padding:8px 12px}}
+section{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:18px}
 h2{font-size:18px;margin:0 0 10px;color:var(--pur)}
-.step{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--pur);color:#fff;font-size:14px;margin-right:6px}
-.row{display:grid;grid-template-columns:18px 1fr 32px 30px 32px;align-items:center;gap:6px;padding:3px 0;font-size:15px}
-.sw{width:16px;height:16px;border-radius:3px;border:1px solid #0003}
-button{font:inherit;border:1px solid var(--pur);background:#fff;color:var(--pur);border-radius:8px;padding:5px 10px;cursor:pointer}
-button.pri{background:var(--pur);color:#fff;padding:10px 18px;font-weight:600}
+h3{font-size:15px;margin:16px 0 4px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+button,.btn{font:inherit;border:1px solid var(--pur);background:#fff;color:var(--pur);border-radius:8px;padding:5px 10px;cursor:pointer;text-decoration:none;display:inline-block}
+button.pri,.btn.pri{background:var(--pur);color:#fff;padding:9px 16px;font-weight:600}
 button:disabled{opacity:.5;cursor:default}
-button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #8a6fc4;outline-offset:1px}
-.q{text-align:center;font-variant-numeric:tabular-nums;font-weight:600}
-.total{margin-top:10px;padding-top:10px;border-top:1px solid var(--line);font-weight:600}
-.add{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
-select,input[type=text]{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px}
-form{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-form input[type=text]{flex:1;min-width:220px;padding:10px 12px;font-size:18px}
-.note{color:var(--mut);font-size:14px;margin:8px 0 0}
-.warn{background:#fff3c4;border:1px solid #e7cf72;padding:8px 12px;border-radius:8px;margin:0 0 10px;font-size:15px}
-.job{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:9px 0;border-top:1px solid var(--line);flex-wrap:wrap}
-.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--lil);color:var(--pur)}
-.tag.ok{background:#dff3e8;color:var(--ok)}.tag.no{background:#fbe3e1;color:var(--bad)}
+button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #8a6fc4;outline-offset:1px}
+select,input[type=text],input[type=number]{font:inherit;padding:7px;border:1px solid var(--line);border-radius:8px;background:#fff}
+input[type=number]{width:70px}
+.note{color:var(--mut);font-size:14px;margin:6px 0 0}
+.warn{background:var(--chk);border:1px solid #e7cf72;padding:8px 12px;border-radius:8px;margin:0 0 10px;font-size:15px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.bar .grow{flex:1;min-width:200px}
+.stats{font-weight:600}
+.row{display:grid;grid-template-columns:48px 1fr auto auto;align-items:center;gap:10px;padding:5px 0;border-top:1px solid var(--line)}
+.row.chk{background:linear-gradient(90deg,var(--chk),transparent 70%)}
+.row img,.pimg{width:48px;height:48px;object-fit:contain}
+.unk{width:48px;height:48px;border-radius:8px;display:grid;place-items:center;font-weight:700;color:#fff;font-size:20px}
+.row small{color:var(--mut);display:block;font-size:13px}
+.qty{display:flex;align-items:center;gap:4px}
+.qty b{min-width:30px;text-align:center;font-variant-numeric:tabular-nums}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid #0003;vertical-align:-1px;margin-right:4px}
+.tag{font-size:13px;font-weight:600;padding:2px 8px;border-radius:99px;background:var(--lil);color:var(--pur);border:0}
+.tag.ok{background:#dff3e8;color:var(--ok)}.tag.no{background:#fbe3e1;color:var(--bad)}.tag.chk{background:var(--chk);color:#7a5c00}
+.job{padding:12px 0;border-top:1px solid var(--line)}
+.job p{margin:6px 0}
 .filters{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
 .filters button[aria-pressed=true]{background:var(--pur);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+.mini{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin:8px 0}
 .card{padding:0;background:#fff;border:1px solid var(--line);border-radius:10px;overflow:hidden;text-align:left;color:var(--ink)}
 .card img{display:block;width:100%;aspect-ratio:1}
 .card div{padding:8px 10px;font-size:14px}
 .card b{display:block;font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+td,th{padding:5px 6px;border-top:1px solid var(--line);text-align:left;vertical-align:middle}
+tr.chk td{background:var(--chk)}
 dialog{border:0;border-radius:14px;padding:22px;width:min(860px,94vw);max-height:92vh}
 dialog::backdrop{background:#0006}
 .detail{display:grid;grid-template-columns:260px 1fr;gap:22px}
@@ -50,105 +63,192 @@ dialog::backdrop{background:#0006}
 ul.parts{margin:8px 0;padding:0;list-style:none;font-size:15px}
 ul.parts li{display:flex;gap:8px;align-items:center;padding:2px 0}
 svg{max-width:100%;height:auto;display:block}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>Build What You Have</h1><p>Ask for something and an AI designs it using only the bricks you own.</p></header>
+<header>
+<h1>Brick Bin</h1>
+<p>The bricks you own, what you can build with them, and booklets to build it.</p>
+<nav role="tablist">
+<button role="tab" data-tab="lib" aria-selected="true">Library</button>
+<button role="tab" data-tab="ask" aria-selected="false">Ask</button>
+<button role="tab" data-tab="builds" aria-selected="false">Builds</button>
+</nav>
+</header>
 <main>
-<div>
-<section aria-labelledby="h-inv">
-<h2 id="h-inv"><span class="step">1</span>My bricks</h2>
+
+<div id="tab-lib">
+<section>
+<p class="warn" id="sample" hidden>This is a sample library. Add your own pieces below or from a photo; your list is saved in your data folder.</p>
+<div class="bar"><span class="stats grow" id="stats"></span><a class="btn" href="/api/library.csv">Download for Rebrickable</a></div>
+</section>
+<section>
+<h2>Add pieces from a photo</h2>
+<div class="bar">
+<label class="btn pri" for="ph">Take or choose a photo</label>
+<input type="file" id="ph" accept="image/*" hidden>
+<span class="note">The AI reads the photo twice and shows where the two reads disagree. Spread the pieces out for the best count.</span>
+</div>
+<div id="photos"></div>
+</section>
+<section>
+<h2>My pieces</h2>
+<div class="bar">
+<input type="text" id="find" class="grow" placeholder="Find a part or colour" aria-label="Find a part or colour">
+<label><input type="checkbox" id="onlychk"> Only ones to check</label>
+</div>
 <div id="inv"></div>
-<div class="total" id="tot"></div>
-<div class="add">
-<select id="np" aria-label="Brick type"></select>
-<select id="nc" aria-label="Color"></select>
+<h3>Add a piece</h3>
+<div class="bar">
+<input type="text" id="np" list="partlist" placeholder="Part number, e.g. 3020" aria-label="Part number" style="width:190px">
+<datalist id="partlist"></datalist>
+<select id="nc" aria-label="Colour"></select>
+<input type="number" id="nq" value="1" min="1" max="500" aria-label="How many">
 <button id="addb">Add</button>
 </div>
-<p class="note">The gallery updates to match these bricks.</p>
-<div class="total">
-<b>Read from a photo</b>
-<div class="add">
-<button type="button" id="cam">Take photo</button>
-<label for="ph" class="note" style="align-self:center">or upload one:</label>
-</div>
-<input type="file" id="ph" accept="image/*" capture="environment" style="margin-top:6px;max-width:100%">
-<p class="note">Works best with separated bricks, seen from above, on a plain background.</p>
-<div id="phr"></div>
-</div>
-<div class="add"><button type="button" id="reset">Restore the 36 sample bricks</button></div>
+<p class="note" id="addmsg">Part numbers are LDraw/BrickLink numbers; you can look them up on Rebrickable or BrickLink.</p>
 </section>
 </div>
-<div>
-<section aria-labelledby="h-req">
-<h2 id="h-req"><span class="step">2</span>What do you want to build?</h2>
-<p class="warn" id="nokey" hidden>Generation is off: Claude Code was not found on this computer. The gallery and brick count still work.</p>
-<form id="f">
-<input type="text" id="req" maxlength="80" placeholder="For example: a dog" aria-label="Request">
-<button class="pri" id="go">Design</button>
-<button type="button" id="sur">Surprise me</button>
-<label><input type="checkbox" id="most"> Use most of my bricks</label>
+
+<div id="tab-ask" hidden>
+<section>
+<h2>Ask about your bricks</h2>
+<p class="warn" id="noagent" hidden>Asking and designing need Codex or Claude Code signed in on the computer that runs this site.</p>
+<form id="askf" class="bar">
+<input type="text" id="q" class="grow" maxlength="300" placeholder="What can I build? Can I build a dragon?" aria-label="Question">
+<button class="pri" id="askb">Ask</button>
 </form>
-<div id="ideas"></div>
+<div class="filters" style="margin-top:10px" id="chips">
+<button data-q="What can I build right now?">What can I build right now?</button>
+<button data-q="What could I build with a few more pieces?">With a few more pieces?</button>
+<button data-q="Give me three new ideas to design from my bricks.">New ideas</button>
+</div>
+<div id="answers"></div>
+</section>
+<section>
+<h2>Design something new</h2>
+<form id="desf" class="bar">
+<input type="text" id="req" class="grow" maxlength="80" placeholder="For example: a small sailboat" aria-label="What to design">
+<button class="pri" id="go">Design</button>
+</form>
+<p class="note">A design takes a few minutes. It uses only your pieces and is checked before it is saved to your builds.</p>
 <div id="jobs"></div>
 </section>
-<section aria-labelledby="h-gal">
-<h2 id="h-gal"><span class="step">3</span>Designs</h2>
+</div>
+
+<div id="tab-builds" hidden>
+<section>
 <div class="filters" id="fil"></div>
 <div class="grid" id="grid"></div>
 </section>
 </div>
+
 </main>
 <dialog id="dlg" aria-label="Design details"><div id="dc"></div></dialog>
-<dialog id="camdlg" aria-label="Camera">
-<h2>Point at the bricks from above</h2>
-<video id="vid" autoplay playsinline muted style="width:100%;border-radius:10px;background:#000"></video>
-<div class="nav"><button class="pri" id="snap">Capture</button><button id="camx">Cancel</button><select id="camsel" aria-label="Camera"></select></div>
-<p class="note" id="camnote"></p>
-</dialog>
 <script>
-const $=s=>document.querySelector(s), esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let S,D=[],group='I can build',timer;
+const $=s=>document.querySelector(s), esc=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let S,D=[],J=[],group='I can build',timer;
 const api=async(u,b)=>{const r=await fetch(u,b?{method:'POST',body:JSON.stringify(b)}:undefined);const j=await r.json();if(!r.ok)throw new Error(j.error||'Error');return j};
-const pname=p=>S.parts[p], cname=c=>S.colors[c].name, chex=c=>S.colors[c].hex;
+const pname=p=>S.parts[p]||p, cname=c=>S.colors[c]?.name||c, chex=c=>S.colors[c]?.hex||'#ccc';
+const pimg=(p,c)=>`/part/${encodeURIComponent(p)}/${c}.png`;
+const cat=r=>!r.part?'Not identified yet':/^\d/.test(pname(r.part))?'Brick':pname(r.part).split(' ')[0];
+const ORDER=['Brick','Plate','Tile','Slope'];
 
+// ---------- tabs ----------
+document.querySelector('nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-selected',x==b);$('#tab-'+x.dataset.tab).hidden=x!=b});
+ if(b.dataset.tab=='builds')loadD()};
+
+// ---------- library ----------
 function drawInv(){
- $('#inv').innerHTML=S.inventory.map((r,i)=>`<div class="row"><span class="sw" style="background:${chex(r.color)}"></span><span>${pname(r.part)} ${cname(r.color)}</span><button data-i="${i}" data-d="-1" aria-label="Remove one">−</button><span class="q">${r.qty}</span><button data-i="${i}" data-d="1" aria-label="Add one">+</button></div>`).join('');
- $('#tot').textContent=`Total: ${S.inventory.reduce((a,r)=>a+r.qty,0)} bricks`;
+ const inv=S.inventory,f=$('#find').value.trim().toLowerCase(),only=$('#onlychk').checked;
+ const total=inv.reduce((a,r)=>a+r.qty,0),chk=inv.filter(r=>r.check).length,unk=inv.filter(r=>!r.part).reduce((a,r)=>a+r.qty,0);
+ $('#stats').textContent=`${total} pieces · ${inv.length} kinds · ${chk} to check · ${unk} not identified yet`;
+ $('#sample').hidden=!S.sample;
+ const groups={};
+ inv.forEach((r,i)=>{const text=`${r.part||''} ${r.part?pname(r.part):''} ${cname(r.color)} ${r.desc||''} ${r.note||''}`.toLowerCase();
+  if((f&&!text.includes(f))||(only&&!r.check))return;(groups[cat(r)]=groups[cat(r)]||[]).push([r,i])});
+ const names=Object.keys(groups).sort((a,b)=>(ORDER.indexOf(a)+1||9)-(ORDER.indexOf(b)+1||9)||a.localeCompare(b));
+ $('#inv').innerHTML=names.map(g=>`<h3>${esc(g)} (${groups[g].reduce((a,[r])=>a+r.qty,0)})</h3>`+groups[g].map(([r,i])=>`<div class="row ${r.check?'chk':''}">
+  ${r.part?`<img src="${pimg(r.part,r.color)}" alt="" loading="lazy">`:`<span class="unk" style="background:${chex(r.color)}">?</span>`}
+  <span><b>${esc(r.part?pname(r.part):r.desc)}</b> <small><span class="sw" style="background:${chex(r.color)}"></span>${esc(cname(r.color))}${r.part?' · '+esc(r.part):''}${r.note?' · '+esc(r.note):''}</small></span>
+  ${r.check?`<button class="tag chk" data-ok="${i}" title="Mark as checked">check ✓</button>`:'<span></span>'}
+  <span class="qty"><button data-i="${i}" data-d="-1" aria-label="One less">−</button><b>${r.qty}</b><button data-i="${i}" data-d="1" aria-label="One more">+</button></span></div>`).join('')).join('')||'<p class="note">Nothing matches.</p>';
 }
-async function saveInv(){await api('/api/inventory',{inventory:S.inventory});await loadD()}
-let stream=null;
-function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
-async function startCam(id){
- stopCam();
- try{
-  stream=await navigator.mediaDevices.getUserMedia({video:id?{deviceId:{exact:id},width:{ideal:1920}}:{facingMode:'environment',width:{ideal:1920}}});
-  $('#vid').srcObject=stream;$('#camnote').textContent='';
-  const cams=(await navigator.mediaDevices.enumerateDevices()).filter(d=>d.kind=='videoinput');
-  const cur=stream.getVideoTracks()[0].getSettings().deviceId;
-  $('#camsel').innerHTML=cams.map((c,i)=>`<option value="${c.deviceId}" ${c.deviceId==cur?'selected':''}>${esc(c.label||'Camera '+(i+1))}</option>`).join('');
-  $('#camsel').hidden=cams.length<2;
- }catch(x){$('#camnote').textContent='Could not open the camera: '+x.message}
-}
-$('#cam').onclick=()=>{$('#camdlg').showModal();startCam()};
-$('#camsel').onchange=e=>startCam(e.target.value);
-$('#camx').onclick=()=>{stopCam();$('#camdlg').close()};
-$('#camdlg').addEventListener('close',stopCam);
-$('#snap').onclick=()=>{const v=$('#vid');if(!v.videoWidth)return;const c=document.createElement('canvas');c.width=v.videoWidth;c.height=v.videoHeight;c.getContext('2d').drawImage(v,0,0);
- c.toBlob(b=>{stopCam();$('#camdlg').close();readPhoto(b)},'image/jpeg',.92)};
-$('#reset').onclick=async()=>{await api('/api/reset',{});S=await api('/api/state');drawInv();await loadD();$('#phr').innerHTML='<p class="note">List restored: the 36 sample bricks.</p>'};
-$('#ph').onchange=e=>{const file=e.target.files[0];if(file)readPhoto(file)};
-async function readPhoto(file){$('#phr').innerHTML='<p class="note">Reading the photo…</p>';
- try{const r=await fetch('/api/photo',{method:'POST',body:file});const j=await r.json();if(!r.ok)throw new Error(j.error);
-  $('#phr').innerHTML=`<img src="${j.image}" alt="Photo with the detected bricks outlined" style="width:100%;border-radius:8px;margin-top:8px"><p><b>${j.count} bricks detected.</b></p><button id="useph">Use this list</button><p class="note">Then fix anything with + and −.</p>`;
-  $('#useph').onclick=()=>{S.inventory=j.inventory;drawInv();saveInv();$('#phr').innerHTML='<p class="note">List updated. Check it before designing.</p>'};
- }catch(x){$('#phr').innerHTML=`<p class="note">${esc(x.message)}</p>`}}
-$('#sur').onclick=async()=>{$('#ideas').innerHTML='<p class="note">Thinking of ideas…</p>';
- try{const j=await api('/api/ideas',{});$('#ideas').innerHTML='<div class="filters" style="margin-top:12px">'+j.ideas.map(t=>`<button data-idea="${esc(t)}">${esc(t)}</button>`).join('')+'</div>'}catch(x){$('#ideas').innerHTML=`<p class="note">${esc(x.message)}</p>`}};
-$('#ideas').onclick=e=>{const b=e.target.closest('button[data-idea]');if(b){$('#req').value=b.dataset.idea;$('#req').focus()}};
-$('#inv').onclick=e=>{const b=e.target.closest('button');if(!b)return;const r=S.inventory[+b.dataset.i];r.qty=Math.max(0,r.qty+ +b.dataset.d);drawInv();saveInv()};
-$('#addb').onclick=()=>{const part=$('#np').value,color=+$('#nc').value;let r=S.inventory.find(x=>x.part==part&&x.color==color);if(r)r.qty++;else S.inventory.push({part,color,qty:1});drawInv();saveInv()};
+async function saveInv(){await api('/api/inventory',{inventory:S.inventory});S.sample=false;drawInv()}
+async function reloadState(){S=await api('/api/state');drawInv();
+ $('#partlist').innerHTML=Object.entries(S.parts).map(([p,n])=>`<option value="${esc(p)}">${esc(n)}</option>`).join('')}
+$('#find').oninput=drawInv;$('#onlychk').onchange=drawInv;
+$('#inv').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.ok){delete S.inventory[+b.dataset.ok].check}else{const r=S.inventory[+b.dataset.i];r.qty=Math.max(0,r.qty+ +b.dataset.d)}
+ drawInv();saveInv()};
+$('#addb').onclick=async()=>{const part=$('#np').value.trim().toLowerCase(),color=+$('#nc').value,qty=Math.max(1,+$('#nq').value||1);if(!part)return;
+ try{await api('/api/library/add',{rows:[{part,color,qty}]});await reloadState();$('#addmsg').textContent=`Added ${qty} × ${pname(part)} ${cname(color)}.`;$('#np').value=''}
+ catch(x){$('#addmsg').textContent=x.message}};
 
+// ---------- photos ----------
+const added=new Set(JSON.parse(localStorage.getItem('added')||'[]'));
+$('#ph').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(!file)return;
+ try{const r=await fetch('/api/photo',{method:'POST',body:file});const j=await r.json();if(!r.ok)throw new Error(j.error);loadJ()}
+ catch(x){$('#photos').insertAdjacentHTML('afterbegin',`<p class="note">${esc(x.message)}</p>`)}};
+function photoJob(j){
+ const head=`<img src="/photo/${esc(j.photo)}" alt="" style="width:120px;border-radius:8px;float:right;margin-left:10px">`;
+ if(j.status!='done')return `<div class="job">${head}<b>Reading the photo</b> <span class="tag ${j.status=='failed'?'no':''}">${j.status=='failed'?'Failed':'Working… '+secs(j)}</span>${j.error?`<p class="note">${esc(j.error)}</p>`:'<p class="note">Two reads, about 1–3 minutes.</p>'}<div style="clear:both"></div></div>`;
+ if(added.has(j.id))return `<div class="job">${head}<b>Added to your library.</b><div style="clear:both"></div></div>`;
+ const opts=c=>Object.entries(S.colors).map(([k,v])=>`<option value="${k}" ${k==c?'selected':''}>${esc(v.name)}</option>`).join('');
+ return `<div class="job" data-job="${j.id}">${head}<b>Found about ${j.count} pieces.</b> ${j.reads<2?'<span class="tag no">only one read worked: check every row</span>':''}
+ <p class="note">Yellow rows: the two reads disagree or are unsure. Fix the count, untick anything wrong, then add.</p><div style="clear:both"></div>
+ <div style="overflow-x:auto"><table><tr><th></th><th></th><th>Piece</th><th>Colour</th><th>Read 1</th><th>Read 2</th><th>Add</th></tr>
+ ${j.rows.map((r,i)=>`<tr class="${r.check?'chk':''}"><td><input type="checkbox" data-r="${i}" checked aria-label="Include"></td>
+ <td>${r.part?`<img class="pimg" src="${pimg(r.part,r.color)}" alt="" loading="lazy">`:''}</td>
+ <td><b>${esc(r.part?r.name:'Not identified')}</b><br><small class="note">${esc(r.part||'')} ${esc(r.desc||'')}</small></td>
+ <td><select data-c="${i}" aria-label="Colour">${opts(r.color)}</select></td><td>${r.a}</td><td>${r.b}</td>
+ <td><input type="number" data-q="${i}" value="${r.qty}" min="0" max="500" aria-label="How many to add"></td></tr>`).join('')}</table></div>
+ <p><button class="pri" data-add="${j.id}">Add to my library</button></p></div>`;
+}
+$('#photos').onclick=async e=>{const b=e.target.closest('button[data-add]');if(!b)return;
+ const j=J.find(x=>x.id==b.dataset.add),box=b.closest('.job');
+ const rows=j.rows.map((r,i)=>({...r,color:+box.querySelector(`[data-c="${i}"]`).value,qty:+box.querySelector(`[data-q="${i}"]`).value,on:box.querySelector(`[data-r="${i}"]`).checked}))
+  .filter(r=>r.on&&r.qty>0).map(r=>({part:r.part,color:r.color,qty:r.qty,desc:r.part?undefined:(r.desc||'unidentified piece'),check:r.check||undefined}));
+ try{await api('/api/library/add',{rows});added.add(j.id);localStorage.setItem('added',JSON.stringify([...added]));await reloadState();drawJobs()}
+ catch(x){alert(x.message)}};
+
+// ---------- ask and design ----------
+const secs=j=>j.started?Math.round((j.ended||Date.now()/1000)-j.started)+' s':'';
+const mini=id=>{const d=D.find(x=>x.id==id);return d?`<button class="card" data-id="${d.id}"><img src="/img/${d.id}.png" alt="" loading="lazy"><div><b>${esc(d.title)}</b><span class="tag ${d.ok?'ok':'no'}">${d.ok?'You can build it':'Missing '+d.missing.reduce((a,m)=>a+m.need-m.have,0)}</span></div></button>`:''};
+function askJob(j){
+ return `<div class="job"><b>${esc(j.request)}</b> ${j.status=='done'?'':`<span class="tag ${j.status=='failed'?'no':''}">${j.status=='failed'?'Failed':'Thinking… '+secs(j)}</span>`}
+ ${j.error?`<p class="note">${esc(j.error)}</p>`:''}${j.answer?`<p>${esc(j.answer).replace(/\n/g,'<br>')}</p>`:''}
+ ${j.designs?.length?`<div class="mini">${j.designs.map(mini).join('')}</div>`:''}
+ ${j.suggest?.length?`<div class="filters">${j.suggest.map(s=>`<button data-design="${esc(s)}">Design ${esc(s)}</button>`).join('')}</div>`:''}</div>`;
+}
+const LABEL={queued:'Waiting',running:'Designing…',done:'Saved to your builds',rejected:'Used pieces you do not have',failed:'Failed'};
+function designJob(j){const cls=j.status=='done'?'ok':(j.status=='failed'||j.status=='rejected')?'no':'';
+ return `<div class="job"><b>${esc(j.request)}</b> <span class="note">${secs(j)}</span> <span class="tag ${cls}">${LABEL[j.status]}</span>
+ ${j.design?`<button data-id="${j.design}">View</button> <a class="btn" href="/booklet/${j.design}" target="_blank">Booklet</a>`:''}${j.error?`<p class="note">${esc(j.error)}</p>`:''}</div>`}
+function drawJobs(){
+ $('#answers').innerHTML=J.filter(j=>j.kind=='ask').map(askJob).join('');
+ $('#jobs').innerHTML=J.filter(j=>j.kind=='design').map(designJob).join('');
+ const P=J.filter(j=>j.kind=='photo'),sig=JSON.stringify(P.map(j=>[j.id,j.status,added.has(j.id),j.status=='done'?0:secs(j)]));
+ if(sig!=photoSig){photoSig=sig;$('#photos').innerHTML=P.map(photoJob).join('')}  // keep edits in a review table
+}
+let photoSig='';
+async function loadJ(){
+ J=await api('/api/jobs');
+ if(J.some(j=>j.design&&!D.find(d=>d.id==j.design))||J.some(j=>j.designs?.some(id=>!D.find(d=>d.id==id))))await loadD();
+ drawJobs();
+ clearTimeout(timer);if(J.some(j=>j.status=='queued'||j.status=='running'))timer=setTimeout(loadJ,2500);
+}
+async function ask(q){try{await api('/api/ask',{question:q});loadJ()}catch(x){alert(x.message)}}
+$('#askf').onsubmit=e=>{e.preventDefault();const q=$('#q').value.trim();if(q){$('#q').value='';ask(q)}};
+$('#chips').onclick=e=>{const b=e.target.closest('button[data-q]');if(b)ask(b.dataset.q)};
+async function design(request){try{await api('/api/generate',{request});loadJ()}catch(x){alert(x.message)}}
+$('#desf').onsubmit=e=>{e.preventDefault();const r=$('#req').value.trim();if(r){$('#req').value='';design(r)}};
+$('#answers').onclick=e=>{const b=e.target.closest('button[data-design]');if(b){b.disabled=true;design(b.dataset.design)}else{const c=e.target.closest('.card');if(c)openD(c.dataset.id)}};
+$('#jobs').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openD(b.dataset.id)};
+
+// ---------- builds ----------
 function drawFil(){
  const gs=['I can build','All',...new Set(D.map(d=>d.group))];
  $('#fil').innerHTML=gs.map(g=>`<button aria-pressed="${g==group}" data-g="${esc(g)}">${esc(g)}</button>`).join('');
@@ -156,15 +256,15 @@ function drawFil(){
 $('#fil').onclick=e=>{const b=e.target.closest('button');if(b){group=b.dataset.g;drawFil();drawGrid()}};
 function drawGrid(){
  const L=D.filter(d=>group=='All'||(group=='I can build'?d.ok:d.group==group));
- $('#grid').innerHTML=L.length?L.map(d=>`<button class="card" data-id="${d.id}"><img src="/img/${d.id}.png" alt="${esc(d.title)}" loading="lazy"><div><b>${esc(d.title)}</b>${d.used} bricks · ${esc(d.group)}<br><span class="tag ${d.ok?'ok':'no'}">${d.ok?'You can build it':'Missing '+d.missing.reduce((a,m)=>a+m.need-m.have,0)}</span></div></button>`).join(''):'<p class="note">No saved design can be built with these bricks.</p>';
+ $('#grid').innerHTML=L.length?L.map(d=>`<button class="card" data-id="${d.id}"><img src="/img/${d.id}.png" alt="${esc(d.title)}" loading="lazy"><div><b>${esc(d.title)}</b>${d.used} pieces · ${esc(d.group)}<br><span class="tag ${d.ok?'ok':'no'}">${d.ok?'You can build it':'Missing '+d.missing.reduce((a,m)=>a+m.need-m.have,0)}</span></div></button>`).join(''):'<p class="note">No saved design can be built with these pieces yet. Try the Ask tab.</p>';
 }
 $('#grid').onclick=e=>{const b=e.target.closest('.card');if(b)openD(b.dataset.id)};
 async function loadD(){D=await api('/api/designs');drawFil();drawGrid()}
 
-function layer(B,k){
+function layer(B,k,prevK){
  const c=30,minx=Math.min(...B.map(b=>b.x)),maxx=Math.max(...B.map(b=>b.x+b.sx)),minz=Math.min(...B.map(b=>b.z)),maxz=Math.max(...B.map(b=>b.z+b.sz));
  const W=(maxx-minx)*c,H=(maxz-minz)*c,X=b=>(maxx-b.x-b.sx)*c,Y=b=>(maxz-b.z-b.sz)*c;
- const prev=B.filter(b=>b.level==k-1).map(b=>`<rect x="${X(b)}" y="${Y(b)}" width="${b.sx*c}" height="${b.sz*c}" fill="${chex(b.color)}" opacity=".18" stroke="#999"/>`).join('');
+ const prev=B.filter(b=>b.level==prevK).map(b=>`<rect x="${X(b)}" y="${Y(b)}" width="${b.sx*c}" height="${b.sz*c}" fill="${chex(b.color)}" opacity=".18" stroke="#999"/>`).join('');
  const cur=B.filter(b=>b.level==k).map(b=>{let s=`<rect x="${X(b)+1}" y="${Y(b)+1}" width="${b.sx*c-2}" height="${b.sz*c-2}" rx="3" fill="${chex(b.color)}" stroke="#0005"/>`;for(let i=0;i<b.sx;i++)for(let j=0;j<b.sz;j++)s+=`<circle cx="${X(b)+c*(i+.5)}" cy="${Y(b)+c*(j+.5)}" r="8" fill="#fff" fill-opacity=".22" stroke="#0003"/>`;return s}).join('');
  return `<svg viewBox="-4 -4 ${W+8} ${H+8}" width="${Math.min(W+8,420)}" role="img" aria-label="Layer ${k+1}, top view">${prev}${cur}</svg>`;
 }
@@ -172,29 +272,17 @@ async function openD(id){
  const d=await api('/api/design/'+id),levels=[...new Set(d.bricks.map(b=>b.level))].sort((a,b)=>a-b);let i=0;
  const draw=()=>{
   const k=levels[i],cnt={};d.bricks.filter(b=>b.level==k).forEach(b=>{const K=b.part+'|'+b.color;cnt[K]=(cnt[K]||0)+1});
-  const miss=d.missing.map(m=>`<li>Missing ${m.need-m.have} × ${pname(m.part)||m.part} ${S.colors[m.color]?cname(m.color):m.color}</li>`).join('');
-  $('#dc').innerHTML=`<button class="close" id="x">Close</button><h2>${esc(d.title)}</h2><div class="detail"><div><img src="/img/${d.id}.png" alt=""><p><span class="tag ${d.ok?'ok':'no'}">${d.ok?'You can build it':'Not enough bricks'}</span></p><p>Uses <b>${d.used}</b> of your <b>${d.owned}</b> bricks.</p><ul class="parts">${miss}</ul><p class="note">${esc(d.group)}</p></div><div><div class="nav"><button id="pv" ${i==0?'disabled':''}>Previous</button><b>Layer ${i+1} of ${levels.length}</b><button id="nx" ${i==levels.length-1?'disabled':''}>Next</button></div>${layer(d.bricks,k)}<p class="note">Top view, front at the bottom. The faded shapes are the previous layer.</p><ul class="parts">${Object.entries(cnt).map(([K,n])=>{const[p,c]=K.split('|');return `<li><span class="sw" style="background:${chex(c)}"></span>${n} × ${pname(p)} ${cname(c)}</li>`}).join('')}</ul></div></div>`;
+  const miss=d.missing.map(m=>`<li>Missing ${m.need-m.have} × ${esc(pname(m.part))} ${esc(cname(m.color))}</li>`).join('');
+  $('#dc').innerHTML=`<button class="close" id="x">Close</button><h2>${esc(d.title)}</h2><div class="detail"><div><img src="/img/${d.id}.png" alt=""><p><span class="tag ${d.ok?'ok':'no'}">${d.ok?'You can build it':'Not enough pieces'}</span></p><p>Uses <b>${d.used}</b> of your <b>${d.owned}</b> pieces.</p><ul class="parts">${miss}</ul><p><a class="btn pri" href="/booklet/${d.id}" target="_blank">Open the booklet</a></p><p class="note">${esc(d.group)}</p></div><div><div class="nav"><button id="pv" ${i==0?'disabled':''}>Previous</button><b>Layer ${i+1} of ${levels.length}</b><button id="nx" ${i==levels.length-1?'disabled':''}>Next</button></div>${layer(d.bricks,k,levels[i-1])}<p class="note">Top view, front at the bottom. The faded shapes are the previous layer.</p><ul class="parts">${Object.entries(cnt).map(([K,n])=>{const[p,c]=K.split('|');return `<li><img class="pimg" src="${pimg(p,c)}" alt="" loading="lazy">${n} × ${esc(pname(p))} ${esc(cname(c))}</li>`}).join('')}</ul></div></div>`;
   $('#x').onclick=()=>$('#dlg').close();$('#pv').onclick=()=>{i--;draw()};$('#nx').onclick=()=>{i++;draw()};
  };
  draw();$('#dlg').showModal();
 }
 
-const LABEL={queued:'Queued',running:'Designing…',done:'Done',rejected:'Used bricks you do not have',failed:'Failed'};
-async function loadJ(){
- const J=await api('/api/jobs');
- $('#jobs').innerHTML=J.length?'<div style="margin-top:12px">'+J.map(j=>{const t=j.started?Math.round((j.ended||Date.now()/1000)-j.started):0;const cls=j.status=='done'?'ok':(j.status=='failed'||j.status=='rejected')?'no':'';return `<div class="job"><span><b>${esc(j.request)}</b> ${t?`<span class="note">${t} s</span>`:''}${j.error?`<br><span class="note">${esc(j.error)}</span>`:''}</span><span><span class="tag ${cls}">${LABEL[j.status]}</span> ${j.design?`<button data-id="${j.design}">View</button>`:''}</span></div>`}).join('')+'</div>':'';
- const busy=J.some(j=>j.status=='queued'||j.status=='running');
- if(J.some(j=>j.design&&!D.find(d=>d.id==j.design)))await loadD();
- clearTimeout(timer);if(busy)timer=setTimeout(loadJ,2500);
-}
-$('#jobs').onclick=e=>{const b=e.target.closest('button[data-id]');if(b)openD(b.dataset.id)};
-$('#f').onsubmit=async e=>{e.preventDefault();const request=$('#req').value.trim();if(!request)return;try{await api('/api/generate',{request,use_most:$('#most').checked});$('#req').value='';loadJ()}catch(x){alert(x.message)}};
-
 (async()=>{
- S=await api('/api/state');drawInv();
- $('#np').innerHTML=Object.entries(S.parts).map(([p,n])=>`<option value="${p}">${n}</option>`).join('');
- $('#nc').innerHTML=Object.entries(S.colors).map(([c,v])=>`<option value="${c}">${v.name}</option>`).join('');
- if(!S.key){$('#nokey').hidden=false;$('#go').disabled=true;$('#sur').disabled=true}
+ await reloadState();
+ $('#nc').innerHTML=Object.entries(S.colors).sort((a,b)=>a[1].name.localeCompare(b[1].name)).map(([c,v])=>`<option value="${c}">${esc(v.name)}</option>`).join('');
+ if(!S.agent){$('#noagent').hidden=false;['#askb','#go'].forEach(s=>$(s).disabled=true)}
  await loadD();loadJ();
 })();
 </script>

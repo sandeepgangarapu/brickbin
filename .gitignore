@@ -10,11 +10,13 @@ ldraw_complete.zip
 # Biblioteca LDraw (se descarga aparte con tools/get_ldraw.py)
 ldraw/
 
-# Generado por la demo
+# Your data (BRICKS_HOME defaults to ./local) and files from older versions of the demo
+local/
 demo/cache/
 demo/records_live/
 demo/inventario.json
 demo/inventario_respaldo*.json
+.DS_Store
 
 # Configuracion local de herramientas de diseño
 .impeccable/

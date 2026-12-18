@@ -1,6 +1,8 @@
-"""Descarga la biblioteca de piezas LDraw (unos 147 MB) en ./ldraw. Solo hace falta para generar diseños nuevos.
+"""Download the LDraw parts library into ./ldraw (about 140 MB to download, 620 MB unpacked).
 
-Uso:  python tools/get_ldraw.py
+It is needed for part pictures, booklets and new designs.
+
+Usage:  python tools/get_ldraw.py
 """
 import sys
 import urllib.request
@@ -12,23 +14,24 @@ ROOT = Path(__file__).resolve().parent.parent
 ZIP = ROOT / "ldraw_complete.zip"
 
 if (ROOT / "ldraw" / "parts").is_dir():
-    print("La biblioteca LDraw ya está en", ROOT / "ldraw")
+    print("The LDraw library is already in", ROOT / "ldraw")
     sys.exit(0)
 
-print("Descargando LDraw (~147 MB)...")
-
-
-def progress(blocks, size, total):
-    if total > 0:
-        done = min(blocks * size, total)
-        print(f"\r  {done / 1e6:6.1f} / {total / 1e6:.1f} MB", end="", flush=True)
-
-
-urllib.request.urlretrieve(URL, ZIP, progress)
-print("\nDescomprimiendo...")
+print("Downloading LDraw (about 140 MB)...")
+# library.ldraw.org refuses Python's default user agent (HTTP 403).
+request = urllib.request.Request(URL, headers={"User-Agent": "Mozilla/5.0 (brickbin get_ldraw.py)"})
+with urllib.request.urlopen(request) as response, open(ZIP, "wb") as out:
+    total = int(response.headers.get("Content-Length") or 0)
+    done = 0
+    while chunk := response.read(1 << 20):
+        out.write(chunk)
+        done += len(chunk)
+        if total:
+            print(f"\r  {done / 1e6:6.1f} / {total / 1e6:.1f} MB", end="", flush=True)
+print("\nUnpacking...")
 with zipfile.ZipFile(ZIP) as z:
     z.extractall(ROOT)
 ZIP.unlink()
 if not (ROOT / "ldraw" / "parts").is_dir():
-    sys.exit("No encontré ldraw/parts después de descomprimir.")
-print("Listo. Para generar, agrega LDRAW_LIBRARY_PATH=ldraw a tu archivo .env (ya viene así en .env.example).")
+    sys.exit("ldraw/parts was not found after unpacking.")
+print("Done. .env.example already points LDRAW_LIBRARY_PATH to ./ldraw.")

@@ -1,0 +1,4 @@
+#!/bin/sh
+# Agents call `brickwright`; this runs it with the CPU renderer (see ../bw_cpu.py).
+# The server puts this folder first on PATH and sets BRICKS_PYTHON to its own Python.
+exec "${BRICKS_PYTHON:-python3}" "$(dirname "$0")/../bw_cpu.py" "$@"
