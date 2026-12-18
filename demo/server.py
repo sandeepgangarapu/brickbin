@@ -8,7 +8,6 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
 from PIL import Image, ImageOps
-import numpy as np
 
 import bricks as B
 import booklet as K
@@ -363,7 +362,7 @@ Saved designs they could build with a few more pieces (id: title, what is missin
 
 Their question: {question}
 
-Answer in plain, friendly English, in at most 120 words. Call saved designs by their titles, never by their ids.
+Answer in plain, friendly English, in at most 120 words. Use plain text without Markdown. Call saved designs by their titles, never by their ids.
 Put the ids of the saved designs you recommend in "designs": the app shows them as pictures under your answer.
 If they ask for something that no saved design covers, or for new ideas, say so and put up to 3 short objects to design from their pieces in "suggest" (for example "a small sailboat"). Otherwise leave "suggest" empty.
 Do not run any commands. Reply with only the JSON object."""
@@ -419,7 +418,7 @@ def run_ask(jid, question):
 PHOTO = """Count the building bricks and pieces in the attached photo{where}.
 {how}
 Small pieces are easy to miss at full size. Cut the photo ({photo}) into enlarged, slightly overlapping sections with
-Python and PIL (python3 has PIL), save them in the current folder, and look at each one. Count a piece in the section
+Python and PIL (use the interpreter at {python}), save them in the current folder, and look at each one. Count a piece in the section
 that holds its centre, so it is counted once. Hidden pieces you cannot see do not count.
 For each kind of piece give its LDraw/BrickLink part number (for example 3001 = Brick 2 x 4, 3020 = Plate 2 x 4,
 3023 = Plate 1 x 2, 3069b = Tile 1 x 2, 3040b = Slope 45 2 x 1, 4073 = Plate 1 x 1 Round), its colour, and how many you see.
@@ -485,7 +484,7 @@ def run_photo(jid, photo):
             results = [None, None]
 
             def read(i):
-                task = PHOTO.format(where=where, how=HOW[i], colors=colors, photo=photo)
+                task = PHOTO.format(where=where, how=HOW[i], colors=colors, photo=photo, python=sys.executable)
                 try:
                     reply = ask_json(JOBS / jid / "ab"[i], task, images=[photo], schema=PHOTO_SCHEMA, timeout=1200,
                                      write=AGENT == "codex", effort=CONF.get("BRICKS_PHOTO_EFFORT", "high"))
@@ -522,20 +521,18 @@ def save_photo(raw):
 # ---------- pictures ----------
 
 def thumb(rid):
-    target = CACHE / "thumbs" / f"{rid}.png"
-    if not target.exists():
-        target.parent.mkdir(parents=True, exist_ok=True)
-        im = Image.open(records[rid] / "out" / "build.png").convert("RGB")
-        w, h = im.size
-        arr = np.asarray(im.crop((w // 2, h // 2, w, h)).resize((480, 480)), dtype=np.float32)
-        a = np.clip((arr.max(axis=2) - 4) / 16, 0, 1)[..., None]
-        out = arr * a + np.array([0xEE, 0xE9, 0xF7], dtype=np.float32) * (1 - a)
-        Image.fromarray(out.astype(np.uint8)).save(target)
+    """Use the booklet camera, even before someone opens the booklet."""
+    cover = CACHE / "booklets" / rid / "0.png"
+    if cover.is_file():
+        return cover.read_bytes()
+    target = CACHE / "covers" / f"{rid}.png"
+    if not target.is_file():
+        K.render_cover(records[rid] / "out" / "build.ldr", target, LDRAW)
     return target.read_bytes()
 
 
 def part_png(part, color):
-    target = CACHE / "parts" / f"{part}-{color}.png"
+    target = CACHE / "parts-320" / f"{part}-{color}.png"
     if not target.exists():
         K.render_part(part, color, target, LDRAW)
     return target.read_bytes()
@@ -558,7 +555,25 @@ def summary(d, inv):
 
 # ---------- web server ----------
 
+class BrickServer(ThreadingHTTPServer):
+    # A booklet or a tray of pieces requests dozens of images together.
+    request_queue_size = 128
+
+
 class Handler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def setup(self):
+        super().setup()
+        self.connection.settimeout(60)
+
+    def handle(self):
+        try:
+            super().handle()
+        except (BrokenPipeError, ConnectionResetError):
+            # Switching views can cancel several in-flight image requests.
+            self.close_connection = True
+
     def log_message(self, *args):
         pass
 
@@ -566,6 +581,8 @@ class Handler(BaseHTTPRequestHandler):
         if not isinstance(body, bytes):
             body = json.dumps(body, ensure_ascii=False).encode("utf8")
         self.send_response(code)
+        if self.close_connection:
+            self.send_header("Connection", "close")
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(body)))
         self.send_header("Cache-Control", "private, max-age=86400" if cache else "no-store")
@@ -588,6 +605,11 @@ class Handler(BaseHTTPRequestHandler):
         path = self.path.split("?")[0]
         if path == "/":
             return self.send((DEMO / "index.html").read_bytes(), "text/html; charset=utf-8")
+        static_types = {".css": "text/css", ".svg": "image/svg+xml", ".js": "text/javascript"}
+        if re.fullmatch(r"/static/[a-z-]+\.(css|svg|js)", path):
+            asset = DEMO / path[1:]
+            if asset.is_file():
+                return self.send(asset.read_bytes(), static_types[asset.suffix])
         if path == "/api/state":
             rows = load_inventory()
             ids = set(B.PART_NAMES) | {r["part"] for r in rows if r.get("part")}
@@ -623,6 +645,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(part_png(m[1], int(m[2])), "image/png", cache=True)
             except Exception:
                 return self.send({"error": "no picture for this part"}, code=404)
+        m = re.match(r"^/fonts/([\w-]+\.woff2)$", path)
+        if m and (DEMO / "fonts" / m[1]).exists():
+            return self.send((DEMO / "fonts" / m[1]).read_bytes(), "font/woff2", cache=True)
         m = re.match(r"^/photo/([\w-]+\.jpg)$", path)
         if m and (PHOTOS / m[1]).exists():
             return self.send((PHOTOS / m[1]).read_bytes(), "image/jpeg", cache=True)
@@ -639,6 +664,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send({"error": "not found"}, code=404)
 
     def do_POST(self):
+        # Some rejected uploads leave an unread request body.
+        self.close_connection = True
         if not self.allowed():
             return self.send({"error": "host not allowed"}, code=403)
         if self.path == "/api/photo":
@@ -685,4 +712,4 @@ if __name__ == "__main__":
     for folder in (MINE / "records", JOBS, PHOTOS, CACHE):
         folder.mkdir(parents=True, exist_ok=True)
     print(f"{len(designs)} designs loaded; data in {HOME}; AI: {AGENT or 'none'}. Open http://127.0.0.1:{PORT}", flush=True)
-    ThreadingHTTPServer(("127.0.0.1", PORT), Handler).serve_forever()
+    BrickServer(("127.0.0.1", PORT), Handler).serve_forever()

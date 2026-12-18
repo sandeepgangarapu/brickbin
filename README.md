@@ -30,7 +30,14 @@ cp .env.example .env
 
 On Windows, use `.venv/Scripts/python.exe` instead of `.venv/bin/python`.
 
-The app starts with a 36-brick sample library. Edit it or add from a photo; your list is saved as soon as you change it.
+Try a build with the 36 sample pieces or choose **Start with an empty bin** before adding your own. Changes save automatically.
+
+## Using Brick Bin
+
+- **Bin** lets you search by number, size or colour. Tap a coloured stud to filter, then tap it again to clear it. Use **Review** to check uncertain counts or give an unidentified piece a part number.
+- **Scan photo** works best with pieces spread out. Compare the suggested counts, adjust colours and quantities, and untick mistakes before adding the photo's pieces.
+- **Ask** checks your saved builds. **Design it** starts a new design job. Both use your signed-in agent.
+- **Builds** shows what fits now. Tap the die to pick a random build you can make from the current group. Open a model for a top view of each layer and a printable instruction booklet.
 
 ## Your data stays out of the repo
 
@@ -57,7 +64,7 @@ It is built for one person: it listens only on `127.0.0.1` and has no accounts. 
 | `demo/bricks.py` | Reads LDraw files, counts parts, checks them against your library, writes the brick list for the agent | The original demo; now any part and colour through BrickLayer |
 | `demo/booklet.py` | Booklet steps and pictures, part pictures | New; drawn with BrickWright's CPU renderer |
 | `demo/bw_cpu.py`, `demo/bin/brickwright` | Runs BrickWright with its CPU renderer, so the agent can render inside Codex's sandbox (no GPU there) | New, a thin wrapper |
-| `demo/index.html` | The page: Library, Ask, Builds | The original page, reorganised |
+| `demo/index.html` and `demo/static/` | Bin, Ask, Builds and print styles | HTML, CSS and JavaScript with no build step |
 | `designs/` | 40 example designs and a prototype from the original study | The original demo |
 
 - **Agent runs:** Codex runs with `--sandbox workspace-write` in a fresh folder for designs and photo reads (the reads save zoomed sections there), and `read-only` for answers. It uses `--ephemeral`, so runs stay out of your Codex history. Claude Code runs with only Read, Edit, Write and `brickwright external *` allowed.
@@ -69,6 +76,10 @@ It is built for one person: it listens only on `127.0.0.1` and has no accounts. 
 - Designs are checked for connection, not for physical strength. Tall single-stud towers are wobbly.
 - A design takes several minutes and uses your plan's quota. One runs at a time, and a run stops after 15 minutes.
 
+## Tests
+
+Run `uv run --no-project --python .venv/bin/python python -m unittest discover -s tests` after setup. Tests use a temporary bin and never start an AI job.
+
 ## License
 
-MIT; see [LICENSE](LICENSE). BrickWright, BrickLayer and the [LDraw parts library](https://www.ldraw.org/) keep their own licences.
+The app uses the [MIT licence](LICENSE). [Bricolage Grotesque](demo/fonts/OFL.txt) is bundled under the SIL Open Font License. BrickWright, BrickLayer and the [LDraw parts library](https://www.ldraw.org/) keep their own licences.

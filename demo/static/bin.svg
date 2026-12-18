@@ -1,0 +1,33 @@
+<svg viewBox="0 0 124 112" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <g stroke="#142848" stroke-width="3.6" stroke-linecap="round" stroke-linejoin="round">
+    <!-- The back of the tub -->
+    <path fill="#ae2634" d="m7 50 22-21 86 3 4 16-26 25-81-5Z"/>
+    <g transform="rotate(-19 43 39)">
+      <rect fill="#77d8ff" x="25" y="16" width="12" height="13" rx="3"/>
+      <rect fill="#77d8ff" x="46" y="16" width="12" height="13" rx="3"/>
+      <path fill="#3685fa" d="M19 25h45v36H19z"/>
+      <path fill="#215ac1" d="m64 25 10 8v26l-10 2Z"/>
+      <path stroke="#89daff" d="M25 31h23"/>
+    </g>
+    <g transform="rotate(19 86 29)">
+      <rect fill="#ffea76" x="76" y="3" width="16" height="14" rx="4"/>
+      <path fill="#ffc72c" d="M68 13h33v37H68z"/>
+      <path fill="#f79622" d="m101 13 8 6v26l-8 5Z"/>
+      <path stroke="#fff4a2" d="M74 19h11"/>
+    </g>
+    <g transform="rotate(10 52 44)">
+      <rect fill="#7aea9c" x="43" y="30" width="13" height="10" rx="3"/>
+      <rect fill="#7aea9c" x="64" y="30" width="13" height="10" rx="3"/>
+      <path fill="#40c989" d="M37 38h46v19H37z"/>
+    </g>
+    <path fill="#cb3035" d="m12 54 103-12-6 46q0 4-4 6l-19 11-58-6Z"/>
+    <path fill="#ff5340" d="m12 55 82-1-6 46q0 6-7 6l-54-4q-5 0-6-6Z"/>
+    <path fill="#ff7155" d="m8 46 86 4 22-17 2 14-23 18-86-5q-4 0-4-4v-6q0-4 3-4Z"/>
+    <path fill="#e63833" d="M94 50v15l24-18V36q0-5-4-2Z"/>
+    <path stroke="#ffc2a0" d="m12 51 26 1m-11 15 4 24"/>
+    <path stroke-width="6" d="M41 75v4m29-3v4"/>
+    <path d="M49 83q5 10 13 1"/>
+    <path stroke="#ffd0a3" d="m35 85 5 .3m29 2 5 .3"/>
+    <path d="m6 20 8 6m-11 6 6 1m51-23 1-6"/>
+  </g>
+</svg>

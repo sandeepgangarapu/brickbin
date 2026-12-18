@@ -66,7 +66,9 @@ def _save(rgb, path, box=None):
     if box is not None:
         top, bottom, left, right = box
         rgb = rgb[top:bottom, left:right]
-    SR._write_png(path, np.ascontiguousarray(rgb))
+    tmp = path.with_suffix(".tmp.png")
+    SR._write_png(tmp, np.ascontiguousarray(rgb))
+    tmp.replace(path)
 
 
 def _box(rgba, margin=8):
@@ -110,24 +112,40 @@ def render_booklet(ldr_path, groups, out_dir, library, size=560):
                 colors.append(c)
             vertices = np.concatenate([mesh.part_vertices[i] for i in done] + [frame])
             shots.append(_draw(vertices, np.concatenate(colors + [clear]), size))
-    _save(_white(cover), out_dir / "0.png", _box(cover))
     box = _box(shots[-1])  # the last step shows the whole model, in the shared framing
     for k, shot in enumerate(shots, 1):
         _save(_white(shot), out_dir / f"{k}.png", box)
+    # The server treats the cover as the completion marker for the whole booklet.
+    _save(_white(cover), out_dir / "0.png", _box(cover))
 
 
-def render_part(part, color, path, library, size=120):
+def render_cover(ldr_path, path, library):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with _lock:
+        if path.exists():
+            return
+        drawing = _draw(*SR.load_mesh(ldr_path, _lib(library)).combined(), 480)
+        _save(_white(drawing), path, _box(drawing))
+
+
+def render_part(part, color, path, library, size=320):
     """A picture of one part in one colour."""
     path = Path(path)
     path.parent.mkdir(parents=True, exist_ok=True)
+    with _lock:
+        if path.exists():
+            return
+        _render_part(part, color, path, library, size)
+
+
+def _render_part(part, color, path, library, size):
     ldr = path.with_suffix(".ldr")
     ldr.write_text(f"1 {color} 0 0 0 1 0 0 0 1 0 0 0 1 {part}.dat\n")
     try:
-        with _lock:
-            mesh = SR.load_mesh(ldr, _lib(library))
-            if mesh.missing:
-                raise FileNotFoundError(part)
-            drawing = _draw(*mesh.combined(), size)
+        mesh = SR.load_mesh(ldr, _lib(library))
+        if mesh.missing:
+            raise FileNotFoundError(part)
+        drawing = _draw(*mesh.combined(), size)
         _save(_white(drawing), path, _box(drawing, 4))
     finally:
         ldr.unlink(missing_ok=True)
@@ -138,41 +156,48 @@ def page(rid, title, text):
     items, groups = parts(text), step_groups(text)
     e = html.escape
 
-    def name(p):
-        try:
-            return B.part_name(p)
-        except Exception:
-            return p
-
     def chips(counter):
         return "".join(
-            f'<li><img src="/part/{e(p)}/{c}.png" alt="" loading="lazy"><b>{n}×</b> '
-            f'<span>{e(name(p))}<br><small>{e(B.COLORS.get(c, (str(c),))[0])}</small></span></li>'
+            f'<li><img src="/part/{e(p)}/{c}.png?v=2" alt=""><b>{n}×</b> '
+            f'<span>{e(B.part_name(p))}<br><small>{e(B.COLORS.get(c, (str(c),))[0])}</small></span></li>'
             for (p, c), n in sorted(counter.items(), key=lambda kv: (-kv[1], kv[0][0]))
         )
 
     steps = "".join(
-        f'<section class="step"><h2>Step {k} <small>of {len(groups)}</small></h2>'
+        f'<section id="step-{k}" class="step"><header><h2>Step {k}</h2>'
+        f'<p>Add {len(group)} {"piece" if len(group) == 1 else "pieces"}</p></header>'
         f'<ul class="add">{chips(Counter(items[i] for i in group))}</ul>'
-        f'<img class="shot" src="/booklet/{rid}/{k}.png" alt="The model after step {k}" loading="lazy"></section>'
+        f'<img class="shot" src="/booklet/{rid}/{k}.png" alt="The model after step {k}"></section>'
         for k, group in enumerate(groups, 1)
     )
     return f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>{e(title)}: booklet</title>
-<style>
-body{{margin:0 auto;max-width:860px;padding:20px;font:16px/1.4 system-ui,sans-serif;color:#28282d}}
-header{{text-align:center;break-after:page}} header img{{width:min(520px,100%)}}
-h1{{margin:.2em 0}} h2{{margin:0 0 8px}} h2 small,li small{{color:#64646e;font-weight:400}}
-.step{{border:1px solid #e0dae9;border-radius:12px;padding:14px;margin:16px 0;break-inside:avoid}}
-.shot{{display:block;width:min(460px,100%);margin:6px auto 0}}
-ul{{list-style:none;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:6px 14px}}
-li{{display:flex;align-items:center;gap:6px;font-size:14px}} li img{{width:56px;height:56px;object-fit:contain}}
-.parts li{{width:250px}} button{{font:inherit;padding:8px 14px;border-radius:8px;border:1px solid #4b2e83;background:#4b2e83;color:#fff}}
-@media print{{.noprint{{display:none}} body{{padding:0}} .step{{border:0;border-bottom:1px solid #ccc;border-radius:0}}}}
-</style></head><body>
-<p class="noprint"><button onclick="print()">Print or save as PDF</button></p>
-<header><h1>{e(title)}</h1><p>{len(items)} pieces · {len(groups)} steps</p>
-<img src="/booklet/{rid}/0.png" alt="The finished model"></header>
-<h2>You will need</h2><ul class="parts">{chips(Counter(items))}</ul>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(title)} | Brick Bin booklet</title>
+<link rel="icon" href="/static/bin.svg">
+<link rel="stylesheet" href="/static/base.css">
+<link rel="stylesheet" href="/static/booklet.css">
+</head><body>
+<nav aria-label="Booklet">
+ <a href="/" aria-label="Brick Bin"><img src="/static/bin.svg" alt=""><span>Brick Bin</span></a>
+ <a href="#parts">Parts</a><a href="#step-1">Steps</a>
+ <button class="btn yellow" onclick="print()" disabled>Drawing…</button>
+</nav>
+<div class="cover">
+<h1>{e(title)}</h1>
+<p class="cover-line"><span>{len(items)} pieces</span>{len(groups)} steps</p>
+<img class="shot" src="/booklet/{rid}/0.png" alt="The finished model"></div>
+<section class="list" id="parts"><h2>Gather the pieces</h2><ul>{chips(Counter(items))}</ul></section>
 {steps}
+<script>
+window.addEventListener('load', () => {{
+ const button = document.querySelector('nav button');
+ if ([...document.images].some(img => !img.naturalWidth)) {{
+   button.textContent = 'Reload pictures';
+   button.onclick = () => location.reload();
+ }} else {{
+   button.textContent = 'Print or save PDF';
+ }}
+ button.disabled = false;
+}});
+</script>
 </body></html>"""

@@ -40,11 +40,12 @@ _add_bricklayer_colors()
 
 
 def part_name(part):
-    """Nombre corto de una pieza: el formato original para las 5 piezas del estudio, el del catalogo para las demas."""
-    if part in PART_NAMES:
-        return PART_NAMES[part]
-    import bricklayer as bl
-    return " ".join(bl.Element(part, bl.Color.WHITE).spec.name.split())
+    """Name of a part from the BrickLayer catalogue, e.g. "Plate 2 x 4"."""
+    try:
+        import bricklayer as bl
+        return " ".join(bl.Element(part, bl.Color.WHITE).spec.name.split())
+    except Exception:
+        return PART_NAMES.get(part, part)
 
 
 def color_code(name):
@@ -147,8 +148,8 @@ def inventory_prompt(rows, min_bricks=None):
     for r in rows:
         if r["qty"] > 0 and r.get("part"):
             part = r["part"]
-            kind = "brick " if part in PART_NAMES else ""
-            lines.append(f"{r['qty']} x {kind}{part_name(part)} (part {part}), Color.{COLORS[r['color']][2]}".replace("×", "x"))
+            name = f"brick {PART_NAMES[part]}" if part in PART_NAMES else part_name(part)  # the study's wording for its 5 bricks
+            lines.append(f"{r['qty']} x {name} (part {part}), Color.{COLORS[r['color']][2]}".replace("×", "x"))
     if min_bricks:
         lines.append(f"You must use at least {min_bricks} of these {total} bricks, while keeping the object recognizable.")
     return "\n".join(lines)
